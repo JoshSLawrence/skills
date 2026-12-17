@@ -15,8 +15,8 @@ Your job: pick the account that fits the task, name its folder on every
 command, and never change a login. Behavior marked verified was tested with
 Azure CLI 2.94.1 on macOS, with empty folders or a stand-in `az`; switching
 between two real signed-in accounts, and Windows, have not been tested.
-On Windows, read `references/windows.md` first: the `sh` examples don't run
-in PowerShell.
+On Windows, including WSL, read `references/windows.md` first: the `sh`
+examples don't run in PowerShell, and WSL can pick up the Windows `az`.
 
 Read `references/tools.md` before using Terraform, SDK code, tokens,
 `az rest`, Azure DevOps, AKS, ACR or extensions. Point the user to

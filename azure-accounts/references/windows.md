@@ -40,8 +40,8 @@ Invoke-RestMethod -Headers @{ Authorization = "Bearer $token" } `
   `az account show` that the folder resolved. It rewrites arguments that
   start with `/`: prefix the command with a `;`-separated list of
   prefixes, `MSYS2_ARG_CONV_EXCL='/subscriptions;/providers'`, and write
-  `--scope /subscriptions/...` as two words (`--scope=/...` is still
-  rewritten). `MSYS_NO_PATHCONV=1` also stops `AZURE_CONFIG_DIR` being
+  `--scope /subscriptions/...` as two words (`--scope=/...` and `key=/...`
+  are still rewritten). `MSYS_NO_PATHCONV=1` also stops `AZURE_CONFIG_DIR` being
   converted to a Windows path, so `az` opens the wrong folder (both read in
   the msys2-runtime source; MSYS2 docs).
 - **WSL** has its own Linux home folder, so its folders, logins and account

@@ -5,7 +5,8 @@ only points here and gives the exact commands. Replace `contoso` and the
 tenant ID with the real account's folder name and tenant.
 
 Verified with Azure CLI 2.94.1 on macOS unless marked otherwise. On
-Windows, read `windows.md` first: commands and some defaults differ.
+Windows or in WSL, read `windows.md` first: commands and some defaults
+differ.
 
 ## Contents
 
