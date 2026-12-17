@@ -32,13 +32,12 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" \
   ARM_SUBSCRIPTION_ID=00000000-0000-0000-0000-000000000000 terraform plan
 ```
 
-The provider also runs a bare `az account show` (verified, even with
-`ARM_TENANT_ID` set), so it relies on the folder's default subscription
-and tenant; set `ARM_TENANT_ID` too to pin the tenant. `ARM_CLIENT_ID` with
-a secret or certificate, `ARM_USE_OIDC` and `ARM_USE_MSI` select other
-sign-in methods (docs), and the docs don't say which wins over the CLI, so
-check none are set. A backend that reads state from Azure Storage signs in
-the same way, so `init` needs the variable too.
+With a subscription set, the provider requests its tokens for that
+subscription (verified); the folder's default matters only without one.
+`ARM_CLIENT_ID` with a secret or certificate, `ARM_USE_OIDC` or
+`ARM_USE_MSI` select other sign-in methods, with no documented precedence
+over the CLI (docs), so check none are set. An Azure Storage backend signs
+in the same way, so `init` needs the variable too.
 
 ## Azure SDK code
 
@@ -55,9 +54,12 @@ account (docs). Check for them before blaming the folder.
 ## Tokens and `az rest`
 
 `az rest` and `az account get-access-token` use the folder's login like any
-other command. `az rest` takes `--subscription` but no `--tenant`;
-`get-access-token` takes either, not both (verified). The Azure DevOps
-resource ID is `499b84ac-1321-427f-aa17-267ca6975798` (read in source):
+other command. `az rest` has no `--tenant`, and its `--subscription` only
+fills a literal `{subscriptionId}` in the URL; the token follows the
+subscription ID in an ARM URL, otherwise the folder's default account (read
+in source). `get-access-token` takes `--tenant` or `--subscription`, not
+both (verified). The Azure DevOps resource ID is
+`499b84ac-1321-427f-aa17-267ca6975798` (read in source):
 
 ```sh
 AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az account get-access-token \
@@ -122,9 +124,11 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" \
   kubectl get pods
 ```
 
-For clusters with Entra ID sign-in, the kubeconfig calls `kubelogin`, which
-in `azurecli` mode runs `az`; setting `AZURE_CONFIG_DIR` on `kubectl` keeps
-that on the same account (not tested). Avoid `--admin` unless the task
+For clusters with Entra ID sign-in, `kubelogin` must be installed. Convert
+the file with `kubelogin convert-kubeconfig --login azurecli --kubeconfig
+<file>`; without `--kubeconfig` it edits the shared config. In `azurecli`
+mode it runs `az` with the caller's `AZURE_CONFIG_DIR` (verified with
+kubelogin 0.2.22 and a stand-in `az`). Avoid `--admin` unless the task
 needs cluster-admin; it embeds a client certificate in the file.
 
 ## ACR and Docker
@@ -133,16 +137,21 @@ needs cluster-admin; it embeds a client certificate in the file.
 Docker's credential store: on macOS the keychain, shared by every account
 (docs). A separate `DOCKER_CONFIG` doesn't avoid that: with no
 `credsStore` set, Docker uses the platform's helper (`osxkeychain` on
-macOS) by default (docs). Get a token instead, for tools that take one
-directly:
+macOS) by default (docs).
+
+Instead, get a token and pipe it straight into the tool's password-on-stdin
+option, with username `00000000-0000-0000-0000-000000000000` (read in
+source). Without `--query` it prints a live refresh token:
 
 ```sh
 AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az acr login \
-  --name contosoacr --subscription contoso-dev --expose-token
+  --name contosoacr --subscription contoso-dev --expose-token \
+  --query accessToken -o tsv
 ```
 
-Any later `docker login` with that token writes to the shared store again.
-If the task needs Docker itself to push or pull, tell the user first.
+To build images, `az acr build` builds in the registry, with no local
+Docker (help text). If a task needs `docker login`, ask, and run it only if
+the user agrees.
 
 ## Extensions
 

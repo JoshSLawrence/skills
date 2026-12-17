@@ -89,19 +89,23 @@ in any folder. They change state that other agents depend on, and a login
 needs the user anyway.
 
 When a login is missing or expired (`Please run 'az login'`, `AADSTS700082`,
-`Interactive authentication is needed`, a refresh token error), stop and
-give the user the command to fix that account, with its folder and tenant
-from the list, plus `--allow-no-subscriptions` if its default subscription
-is `none`:
+`Interactive authentication is needed`, a refresh token error, or Azure
+DevOps' `Before you can run Azure DevOps commands, you need to run the
+login command`), stop and give the user the command to fix that account,
+with its folder and tenant from the list, plus `--allow-no-subscriptions`
+if its default subscription is `none`:
 
 ```sh
 AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az login \
   --tenant 00000000-0000-0000-0000-000000000000
 ```
 
-The CLI's own message suggests a bare `az logout` and `az login`, which
-would act on the default `~/.azure` folder instead. Keep any extra flags it
-suggests (`--scope`, `--claims-challenge`) and add the folder to both.
+The CLI's messages suggest a bare `az logout` and `az login`, or
+`az devops login`; the first two would act on the default `~/.azure`
+folder, and the last is forbidden below. Keep any extra flags they suggest
+(`--scope`, `--claims-challenge`) and add the folder. From `az rest`,
+"Interactive authentication is needed" also follows any 401, so first rule
+out a wrong tenant or `--resource` (read in source).
 
 ## Keep state inside the folder
 
@@ -112,7 +116,8 @@ into every other account or tool. Details and alternatives are in
 - `az aks get-credentials` merges into `~/.kube/config` and switches its
   current context. Pass `--file` and point `kubectl` at that file.
 - `az acr login` stores registry credentials in Docker's shared store
-  (the macOS keychain by default). Use `--expose-token` instead.
+  (the macOS keychain by default). Pipe an `--expose-token` token into the
+  tool instead; run `docker login` only if the user agrees.
 - `az devops login` stores a PAT in the OS keyring, where every account's
   Azure DevOps commands can pick it up. Don't run it; Azure DevOps commands
   use the folder's login.
@@ -121,8 +126,8 @@ into every other account or tool. Details and alternatives are in
 
 ## Keep the account list private
 
-Never copy account names, tenant or subscription IDs, organization names or
-URLs, from the account list or discovered through az, into code, commits,
+Never copy account, resource or organization names, tenant or subscription
+IDs or URLs, from the account list or discovered through az, into code, commits,
 PRs, issues, comments or any other shared place. Use placeholders there, or
 the values the repo already uses.
 
@@ -139,12 +144,12 @@ the right one.
 - [ ] Account chosen from `~/.azure-profiles/accounts.md`, or the user asked
 - [ ] `AZURE_CONFIG_DIR="$HOME/.azure-profiles/<account>"` on every command,
       including Terraform, SDK and `kubectl` runs
-- [ ] `--subscription` passed (unless the account has none); no
-      `az account set`
+- [ ] `--subscription` passed (except Azure DevOps commands and accounts
+      with none); no `az account set`
 - [ ] `az account show` user and tenant matched the list before any change
 - [ ] Admin account only when needed, and announced first
 - [ ] No login, logout or account clear; expired logins handed to the user
       as an exact command with the folder
-- [ ] No writes to `~/.kube/config`, Docker's credential store, the
-      keyring or the shared extensions
+- [ ] No writes to `~/.kube/config`, Docker's credential store (unless the
+      user agreed), the keyring or the shared extensions
 - [ ] No account details from the list or az in shared places

@@ -10,6 +10,7 @@ Verified with Azure CLI 2.94.1 on macOS unless marked otherwise.
 
 - Add an account
 - Sign out of the default login
+- Add a missing extension
 - Re-sign in an expired account
 - Remove an account
 - Why the folder layout
@@ -81,8 +82,28 @@ az account show
 
 The second command must now say "Please run 'az login'"; from then on, a
 command that forgets `AZURE_CONFIG_DIR` fails instead of running as
-whichever account was signed in there. Leave the `~/.azure/cliextensions`
+whichever account was signed in there.
+
+A PAT saved by an earlier `az devops login` survives this, and Azure
+DevOps commands in every folder can fall back to it. `az devops logout`
+removes the keyring PAT of every organization listed in the folder it runs
+in, so run it in the folder where you ran `az devops login`, usually the
+default (read in source):
+
+```sh
+az devops logout
+``` Leave the `~/.azure/cliextensions`
 folder alone: every account shares it.
+
+## Add a missing extension
+
+Run the install with any account folder that shares extensions; it lands
+in the shared folder (verified with a local wheel):
+
+```sh
+AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az extension add \
+  --name azure-devops
+```
 
 ## Re-sign in an expired account
 
