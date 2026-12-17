@@ -20,9 +20,9 @@ later command that leaves it out still runs as the previous account (pwsh
 on macOS), and so do `KUBECONFIG` and `ARM_SUBSCRIPTION_ID`: set them on
 every command.
 
-Capture a token, stop if `az` failed or wasn't found (both stop before
-any request, pwsh on macOS), and pass it as a header. Other `sh` pipes,
-such as ACR into `oras`, aren't tested in PowerShell.
+Capturing a token without printing it replaces the pipe. Stop if `az`
+failed or wasn't found (pwsh on macOS: no request is sent); other `sh`
+pipes, such as ACR into `oras`, aren't tested in PowerShell.
 
 ```powershell
 $env:AZURE_CONFIG_DIR = "$HOME\.azure-profiles\contoso"
@@ -38,13 +38,18 @@ Invoke-RestMethod -Headers @{ Authorization = "Bearer $token" } `
 
 - **Git Bash** should run the `sh` examples (not tested); check with
   `az account show` that the folder resolved. It rewrites arguments that
-  start with `/`, such as `--scope /subscriptions/...`; prefix the command
-  with `MSYS2_ARG_CONV_EXCL='/subscriptions'`, which spares only matching
-  arguments. `MSYS_NO_PATHCONV=1` also stops `AZURE_CONFIG_DIR` being
+  start with `/`: prefix the command with a `;`-separated list of
+  prefixes, `MSYS2_ARG_CONV_EXCL='/subscriptions;/providers'`, and write
+  `--scope /subscriptions/...` as two words (`--scope=/...` is still
+  rewritten). `MSYS_NO_PATHCONV=1` also stops `AZURE_CONFIG_DIR` being
   converted to a Windows path, so `az` opens the wrong folder (both read in
   the msys2-runtime source; MSYS2 docs).
 - **WSL** has its own Linux home folder, so its folders, logins and account
-  list are separate. Set it up there as on Linux (not tested).
+  list are separate. Install the Linux `az` there first; `command -v az`
+  must not point under `/mnt/`. Otherwise the Windows `az` launcher runs
+  (WSL appends the Windows `PATH`); Windows programs get only variables in
+  `WSLENV` (WSL docs), and the launcher adds only `AZ_LAUNCHER` (azure-cli
+  2.94.1 source), so every folder is the Windows default login.
 
 ## Setup
 
