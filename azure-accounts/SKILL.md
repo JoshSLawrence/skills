@@ -16,9 +16,9 @@ command, and never change a login. Behavior marked verified was tested with
 Azure CLI 2.94.1 on macOS, with empty folders or a stand-in `az`; switching
 between two real signed-in accounts has not been tested here.
 
-Read `references/tools.md` before using Terraform, SDK code, Azure DevOps,
-AKS, ACR or extensions. Point the user to `references/setup.md` when an
-account is missing or needs signing in.
+Read `references/tools.md` before using Terraform, SDK code, tokens,
+`az rest`, Azure DevOps, AKS, ACR or extensions. Point the user to
+`references/setup.md` when an account is missing or needs signing in.
 
 ## Pick the account
 
@@ -55,13 +55,13 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az group list \
   CLI doesn't either: `AZURE_CONFIG_DIR="~/.azure-profiles/contoso"` created
   a folder literally named `~` in the current directory (verified).
 - **`--subscription` on each command, never `az account set`.** The default
-  subscription is stored in the folder, so `az account set` changes it for
-  every other agent using the same account. Pass `--subscription` (name or
-  ID) instead; use the list's default subscription when the task doesn't name
-  one; if it's `-`, find one with `az account list` and ask if unclear.
-  Omit it for accounts whose default subscription is `none` (no
-  subscriptions, such as Azure DevOps only), and for Azure DevOps commands,
-  which ignore it.
+  subscription lives in the folder, so `az account set` changes it for
+  every agent on that account. Use the task's subscription, else the list's
+  default; if that's `-`, find one with `az account list` and ask if
+  unclear. Omit it for `none` accounts (no subscriptions) and for Azure
+  DevOps commands, which ignore it.
+- **Get tokens, never print them.** Pipe a token straight into the command
+  that uses it; one printed into the transcript is a leaked credential.
 - **The same goes for tools that call az.** Terraform, Azure SDK code,
   `az rest` and `kubelogin` sign in by running the CLI, which inherits the
   variable from the command that started them. See `references/tools.md`.
@@ -101,10 +101,10 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az login \
   --tenant 00000000-0000-0000-0000-000000000000
 ```
 
-The CLI's messages suggest a bare `az logout` and `az login`, or
-`az devops login`; the first two would act on the default `~/.azure`
-folder, and the last is forbidden below. Keep any extra flags they suggest
-(`--scope`, `--claims-challenge`) and add the folder. From `az rest`,
+The CLI's messages suggest a bare `az logout` and `az login`, which would
+act on the default `~/.azure` folder: pass both on with the folder and any
+extra flags (`--scope`, `--claims-challenge`). Never suggest `az devops
+login` (below). From `az rest`,
 "Interactive authentication is needed" can also follow a 401, so first
 rule out a wrong tenant or `--resource` (read in source).
 
@@ -148,6 +148,7 @@ the right one.
 - [ ] `--subscription` passed (except Azure DevOps commands and accounts
       with none); no `az account set`
 - [ ] `az account show` user and tenant matched the list before any change
+- [ ] No token printed; each piped into the command that uses it
 - [ ] Admin account only when needed, and announced first
 - [ ] No login, logout or account clear; expired logins handed to the user
       as an exact command with the folder

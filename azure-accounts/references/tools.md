@@ -59,15 +59,17 @@ fills a literal `{subscriptionId}` in the URL; the token follows the
 subscription ID in an ARM URL, otherwise the folder's default account (read
 in source). `get-access-token` takes `--tenant` or `--subscription`, not
 both (verified). The Azure DevOps resource ID is
-`499b84ac-1321-427f-aa17-267ca6975798` (read in source):
+`499b84ac-1321-427f-aa17-267ca6975798` (read in source). Pipe the token
+into its consumer; here `curl -H @-` reads the header from stdin, so the
+token stays off the screen and out of the process list (pipe verified with
+a fake token against localhost):
 
 ```sh
 AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az account get-access-token \
-  --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv
+  --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv |
+  sed 's/^/Authorization: Bearer /' |
+  curl -sS -H @- "https://dev.azure.com/contoso/_apis/projects?api-version=7.1"
 ```
-
-Keep tokens out of the transcript: pipe them straight into the command that
-needs them rather than printing them.
 
 ## Azure DevOps
 
@@ -144,14 +146,15 @@ macOS) by default (docs).
 Every registry login command (`docker login`, `crane auth login`,
 `helm registry login`, `oras login`, `podman login`) saves credentials in
 shared state, so run one only if the user agrees. Otherwise build in the
-registry with `az acr build`, which needs no local Docker (help text), or
-use a tool that takes the password on the push itself, such as
-`oras push --password-stdin` (help text, oras 1.5.0).
+registry with `az acr build`, which queues the build in the registry
+(help text), or use a tool that takes the password on the push itself,
+such as `oras push --password-stdin` (help text, oras 1.5.0).
 
 `--expose-token` prints a live ACR refresh token, with or without
 `--query` (`accessToken` and `refreshToken` hold the same value, read in
-source), so never run it without a pipe. The username is
-`00000000-0000-0000-0000-000000000000` (read in source):
+source), so never run it without a pipe. If Entra sign-in fails, it can
+return the registry's admin password instead (read in source). The
+username is `00000000-0000-0000-0000-000000000000` (read in source):
 
 ```sh
 AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az acr login \
@@ -171,6 +174,7 @@ By default the CLI installs a missing extension on its own the first time
 a command needs it, without asking (verified: `az devops login -h` in a new
 folder installed `azure-devops`). In a folder that shares extensions, that
 install lands in the shared folder. `setup.md` turns this off per folder,
-so the command fails with "'devops' is misspelled or not recognized by
-the system" (verified). If you see that, or "The command requires the
-extension ... It will be installed first", tell the user.
+so the command fails with
+`'<command>' is misspelled or not recognized by the system` (verified). If
+you see that, or "The command requires the extension ... It will be
+installed first", tell the user.

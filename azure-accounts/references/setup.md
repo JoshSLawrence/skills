@@ -94,7 +94,8 @@ default (read in source):
 az devops logout
 ```
 
-"No credentials were found." means there was no PAT to remove; that's fine.
+"No credentials were found." means this folder has no PAT recorded, not
+that none exists elsewhere; `--org <url>` removes one organization's PAT.
 
 Leave the `~/.azure/cliextensions` folder alone: every account shares it.
 
