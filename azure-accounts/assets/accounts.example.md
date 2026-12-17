@@ -1,9 +1,14 @@
 # Azure accounts
 
-Copy to `~/.azure-profiles/accounts.md`; keep it out of every repo. Each
-account is a folder `~/.azure-profiles/<account>/` that the Azure CLI uses
-as `AZURE_CONFIG_DIR`. Agents read this file to pick the account for a
-task. Replace the example rows with your own.
+> [!NOTE]
+> Delete this note after copying. This is the example that ships with the
+> skill, and skill updates overwrite it. Copy it to
+> `~/.azure-profiles/accounts.md` and edit only that copy.
+
+Keep this list out of every repo. Each account is a folder
+`~/.azure-profiles/<account>/` that the Azure CLI uses as
+`AZURE_CONFIG_DIR`. Agents read `~/.azure-profiles/accounts.md` to pick the
+account for a task. Replace the example rows with your own.
 
 > [!CAUTION]
 > No secrets here: no passwords, PATs, client secrets or tokens. IDs and

@@ -50,10 +50,12 @@ defaults differ.
    account's usual subscription if asked; agents pass `--subscription`
    anyway.
 
-4. **Add a row to `~/.azure-profiles/accounts.md`.** Copy
-   `assets/accounts.md` from this skill the first time and fill in the row
-   following its column notes (make `Use for` specific enough to pick by
-   repo, project or subscription; no secrets).
+4. **Add a row to `~/.azure-profiles/accounts.md`.** The first
+   time, copy `assets/accounts.example.md` from this skill to
+   `~/.azure-profiles/accounts.md` and delete its note; edit only that copy,
+   because skill updates overwrite the example. Fill in the row following
+   its column notes (make `Use for` specific enough to pick by repo, project
+   or subscription; no secrets).
 
 5. **Check it.** The user and tenant must match the row.
 
