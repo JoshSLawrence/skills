@@ -14,7 +14,9 @@ working in parallel on different accounts don't disturb each other.
 Your job: pick the account that fits the task, name its folder on every
 command, and never change a login. Behavior marked verified was tested with
 Azure CLI 2.94.1 on macOS, with empty folders or a stand-in `az`; switching
-between two real signed-in accounts has not been tested here.
+between two real signed-in accounts, and Windows, have not been tested.
+On Windows, read `references/windows.md` first: the `sh` examples don't run
+in PowerShell.
 
 Read `references/tools.md` before using Terraform, SDK code, tokens,
 `az rest`, Azure DevOps, AKS, ACR or extensions. Point the user to
@@ -104,9 +106,9 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az login \
 The CLI's messages suggest a bare `az logout` and `az login`, which would
 act on the default `~/.azure` folder: pass both on with the folder and any
 extra flags (`--scope`, `--claims-challenge`). Never suggest `az devops
-login` (below). From `az rest`,
-"Interactive authentication is needed" can also follow a 401, so first
-rule out a wrong tenant or `--resource` (read in source).
+login` (below). From `az rest`, "Interactive authentication is needed" can
+also follow a 401, so first rule out a wrong tenant or `--resource` (read
+in source).
 
 ## Keep state inside the folder
 

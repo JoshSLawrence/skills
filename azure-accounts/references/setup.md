@@ -4,7 +4,8 @@ Steps for the user. Signing in opens a browser and needs the user; an agent
 only points here and gives the exact commands. Replace `contoso` and the
 tenant ID with the real account's folder name and tenant.
 
-Verified with Azure CLI 2.94.1 on macOS unless marked otherwise.
+Verified with Azure CLI 2.94.1 on macOS unless marked otherwise. On
+Windows, read `windows.md` first: commands and some defaults differ.
 
 ## Contents
 
@@ -57,8 +58,9 @@ Verified with Azure CLI 2.94.1 on macOS unless marked otherwise.
    `assets/accounts.md` from this skill the first time. Fill in the folder
    name, sign-in name, organization, tenant ID, kind (`admin` for a
    privileged account), what the account is for (specific enough that an
-   agent can choose by repo, project or subscription), and the default
-   subscription, or `none`. No secrets.
+   agent can choose by repo, project or subscription), the default
+   subscription (or `none`) and the Azure DevOps organization URL, if any.
+   No secrets.
 
 5. **Check it.** The user and tenant must match the row.
 
@@ -95,7 +97,9 @@ az devops logout
 ```
 
 "No credentials were found." means this folder has no PAT recorded, not
-that none exists elsewhere; `--org <url>` removes one organization's PAT.
+that none exists elsewhere. If one listed PAT is already gone, it stops at
+"The credential was not found" and leaves the rest; clear each with
+`az devops logout --org <url>` (read in source).
 
 Leave the `~/.azure/cliextensions` folder alone: every account shares it.
 
@@ -135,9 +139,9 @@ rm -rf "$HOME/.azure-profiles/contoso"
   (verified with empty folders).
 - **The CLI manages the files.** Don't copy, move or edit token files
   between folders; sign in to each folder instead.
-- **Keep token cache encryption off.** On macOS and Linux the CLI stores
-  tokens unencrypted unless `core.encrypt_token_cache` is set (read in
-  source). With it on, macOS uses one fixed Keychain item name for every
+- **On macOS and Linux, keep token cache encryption off.** There the CLI
+  stores tokens unencrypted unless `core.encrypt_token_cache` is set (read
+  in source). With it on, macOS uses one fixed Keychain item name for every
   folder (read in source, not tested), so separate folders would likely
   overwrite each other's tokens.
 - **The account list stays local.** It names tenants and organizations, so

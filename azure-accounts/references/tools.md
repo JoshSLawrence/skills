@@ -71,6 +71,9 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az account get-access-token \
   curl -sS -H @- "https://dev.azure.com/contoso/_apis/projects?api-version=7.1"
 ```
 
+If `az` prints an error, `curl` still sends the request without a token;
+ignore its output.
+
 ## Azure DevOps
 
 The `azure-devops` extension (1.0.12, read in source) uses the folder's
@@ -146,9 +149,9 @@ macOS) by default (docs).
 Every registry login command (`docker login`, `crane auth login`,
 `helm registry login`, `oras login`, `podman login`) saves credentials in
 shared state, so run one only if the user agrees. Otherwise build in the
-registry with `az acr build`, which queues the build in the registry
-(help text), or use a tool that takes the password on the push itself,
-such as `oras push --password-stdin` (help text, oras 1.5.0).
+registry with `az acr build` (help text), or use a tool that takes the
+password on the push itself, such as `oras push --password-stdin` (help
+text, oras 1.5.0).
 
 `--expose-token` prints a live ACR refresh token, with or without
 `--query` (`accessToken` and `refreshToken` hold the same value, read in
