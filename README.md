@@ -6,6 +6,11 @@ skill is a top-level directory containing a `SKILL.md`, plus optional
 
 ## Inventory
 
+- [`azure-accounts`](azure-accounts/SKILL.md) - Let parallel agents each use
+  a different signed-in Azure CLI account without logging in or out: one
+  `AZURE_CONFIG_DIR` folder per account, a local account list to choose
+  from, and how to keep Terraform, SDKs, Azure DevOps, AKS and ACR on the
+  chosen account.
 - [`bash`](bash/SKILL.md) - Write bash scripts that fail fast, log a
   readable story, handle expected errors deliberately, and pass shellcheck
   and shfmt, with a shared helper library and the strict-mode gotchas.
