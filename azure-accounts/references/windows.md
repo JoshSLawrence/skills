@@ -93,4 +93,5 @@ Invoke-RestMethod -Headers @{ Authorization = "Bearer $token" } `
 Nothing here was tested on Windows. Tested with PowerShell 7.7.1 on macOS
 (stand-in `az`, localhost): `$env:` persistence, the token block's success
 and abort paths, and clearing `Env:AZURE_CONFIG_DIR`. Everything else
-comes from source (`azure-cli` 2.94.1, `msys2-runtime`) or docs.
+comes from source (`azure-cli` 2.94.1, `msys2-runtime`) or docs, except
+folder permissions, from a Microsoft Q&A answer.
