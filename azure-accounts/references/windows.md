@@ -7,7 +7,8 @@ and localhost). The rest of the skill applies unchanged.
 ## PowerShell
 
 The `sh` examples don't run in PowerShell. Set the variable at the start
-of every command, and continue lines with a backtick instead of `\`:
+of every command, including any you hand to the user, and continue lines
+with a backtick instead of `\`:
 
 ```powershell
 $env:AZURE_CONFIG_DIR = "$HOME\.azure-profiles\contoso"; az group list `
@@ -16,8 +17,8 @@ $env:AZURE_CONFIG_DIR = "$HOME\.azure-profiles\contoso"; az group list `
 
 Unlike the `sh` prefix, `$env:` lasts for the rest of the session, so a
 later command that leaves it out still runs as the previous account (pwsh
-on macOS); the same goes for `KUBECONFIG` and `ARM_SUBSCRIPTION_ID`. Set
-them on every command anyway.
+on macOS), and so do `KUBECONFIG` and `ARM_SUBSCRIPTION_ID`: set them on
+every command.
 
 Capture a token, stop if `az` failed or wasn't found (both stop before
 any request, pwsh on macOS), and pass it as a header. Other `sh` pipes,
@@ -25,6 +26,7 @@ such as ACR into `oras`, aren't tested in PowerShell.
 
 ```powershell
 $env:AZURE_CONFIG_DIR = "$HOME\.azure-profiles\contoso"
+$token = $null
 $token = az account get-access-token `
   --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv
 if ($LASTEXITCODE -or -not $token) { throw "az failed: no token" }
@@ -37,7 +39,10 @@ Invoke-RestMethod -Headers @{ Authorization = "Bearer $token" } `
 - **Git Bash** should run the `sh` examples (not tested); check with
   `az account show` that the folder resolved. It rewrites arguments that
   start with `/`, such as `--scope /subscriptions/...`; prefix the command
-  with `MSYS_NO_PATHCONV=1` (Git for Windows docs).
+  with `MSYS2_ARG_CONV_EXCL='/subscriptions'`, which spares only matching
+  arguments. `MSYS_NO_PATHCONV=1` also stops `AZURE_CONFIG_DIR` being
+  converted to a Windows path, so `az` opens the wrong folder (both read in
+  the msys2-runtime source; MSYS2 docs).
 - **WSL** has its own Linux home folder, so its folders, logins and account
   list are separate. Set it up there as on Linux (not tested).
 
@@ -45,14 +50,15 @@ Invoke-RestMethod -Headers @{ Authorization = "Bearer $token" } `
 
 - The default folder is `%USERPROFILE%\.azure`, overridden by
   `AZURE_CONFIG_DIR` (read in source). Use `New-Item -ItemType Directory
-  -Force` instead of `mkdir`/`chmod`; profile folders are normally readable
-  only by you, SYSTEM and administrators (Microsoft Q&A; check `icacls`).
-  Logins and the list don't carry over from another machine.
+  -Force` for `mkdir`/`chmod` and `Remove-Item -Recurse -Force` for
+  `rm -rf`; profile folders are normally readable only by you, SYSTEM and
+  administrators (Microsoft Q&A; check `icacls`). Logins and the list
+  don't carry over from another machine.
 - **Turn off the account picker (WAM) in each folder before signing in**
   (if signed in, sign in again). WAM is the default (docs; source). It may
-  pick the wrong account, and `az logout` or `az account clear` then signs
-  the user out of Windows by account ID, so possibly out of other folders
-  too (read in source, not tested):
+  pick the wrong account, and `az logout` or `az account clear` signs that
+  account out of WAM by account ID, so possibly out of other folders too
+  (read in source, not tested):
 
   ```powershell
   $env:AZURE_CONFIG_DIR = "$HOME\.azure-profiles\contoso"; az config set `
