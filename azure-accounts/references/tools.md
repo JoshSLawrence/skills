@@ -124,12 +124,14 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" \
   kubectl get pods
 ```
 
-For clusters with Entra ID sign-in, `kubelogin` must be installed. Convert
-the file with `kubelogin convert-kubeconfig --login azurecli --kubeconfig
-<file>`; without `--kubeconfig` it edits the shared config. In `azurecli`
-mode it runs `az` with the caller's `AZURE_CONFIG_DIR` (verified with
-kubelogin 0.2.22 and a stand-in `az`). Avoid `--admin` unless the task
-needs cluster-admin; it embeds a client certificate in the file.
+For clusters with Entra ID sign-in, install `kubelogin` first: with it on
+`PATH`, `get-credentials` converts the file to `azurecli` sign-in itself
+(read in source). If it wasn't, convert with `kubelogin convert-kubeconfig
+--login azurecli --kubeconfig <file>`; without `--kubeconfig` it edits the
+shared config. In `azurecli` mode it runs `az` with the caller's
+`AZURE_CONFIG_DIR` (verified with kubelogin 0.2.22 and a stand-in `az`).
+Avoid `--admin` unless the task needs cluster-admin; it embeds a client
+certificate in the file.
 
 ## ACR and Docker
 
@@ -139,19 +141,25 @@ Docker's credential store: on macOS the keychain, shared by every account
 `credsStore` set, Docker uses the platform's helper (`osxkeychain` on
 macOS) by default (docs).
 
-Instead, get a token and pipe it straight into the tool's password-on-stdin
-option, with username `00000000-0000-0000-0000-000000000000` (read in
-source). Without `--query` it prints a live refresh token:
+Every registry login command (`docker login`, `crane auth login`,
+`helm registry login`, `oras login`, `podman login`) saves credentials in
+shared state, so run one only if the user agrees. Otherwise build in the
+registry with `az acr build`, which needs no local Docker (help text), or
+use a tool that takes the password on the push itself, such as
+`oras push --password-stdin` (help text, oras 1.5.0).
+
+`--expose-token` prints a live ACR refresh token, with or without
+`--query` (`accessToken` and `refreshToken` hold the same value, read in
+source), so never run it without a pipe. The username is
+`00000000-0000-0000-0000-000000000000` (read in source):
 
 ```sh
 AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az acr login \
   --name contosoacr --subscription contoso-dev --expose-token \
-  --query accessToken -o tsv
+  --query accessToken -o tsv |
+  oras push contosoacr.azurecr.io/app/config:v1 config.json \
+    --username 00000000-0000-0000-0000-000000000000 --password-stdin
 ```
-
-To build images, `az acr build` builds in the registry, with no local
-Docker (help text). If a task needs `docker login`, ask, and run it only if
-the user agrees.
 
 ## Extensions
 

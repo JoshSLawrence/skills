@@ -92,8 +92,11 @@ default (read in source):
 
 ```sh
 az devops logout
-``` Leave the `~/.azure/cliextensions`
-folder alone: every account shares it.
+```
+
+"No credentials were found." means there was no PAT to remove; that's fine.
+
+Leave the `~/.azure/cliextensions` folder alone: every account shares it.
 
 ## Add a missing extension
 
@@ -108,9 +111,9 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az extension add \
 ## Re-sign in an expired account
 
 Run the same sign-in command as step 3, with that account's folder and
-tenant. Nothing else in the folder needs to change. If the CLI's error
-suggested `az logout` and extra flags (such as `--scope`), run both with
-the folder's `AZURE_CONFIG_DIR`.
+tenant, then step 5's check. Nothing else in the folder needs to change.
+If the CLI's error suggested `az logout` and extra flags (such as
+`--scope`), run both with the folder's `AZURE_CONFIG_DIR`.
 
 ## Remove an account
 
