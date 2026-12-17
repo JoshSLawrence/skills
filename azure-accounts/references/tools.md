@@ -32,8 +32,13 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" \
   ARM_SUBSCRIPTION_ID=00000000-0000-0000-0000-000000000000 terraform plan
 ```
 
-A backend that reads state from Azure Storage signs in the same way, so
-`init` needs the variable too.
+The provider also runs a bare `az account show` (verified, even with
+`ARM_TENANT_ID` set), so it relies on the folder's default subscription
+and tenant; set `ARM_TENANT_ID` too to pin the tenant. `ARM_CLIENT_ID` with
+a secret or certificate, `ARM_USE_OIDC` and `ARM_USE_MSI` select other
+sign-in methods (docs), and the docs don't say which wins over the CLI, so
+check none are set. A backend that reads state from Azure Storage signs in
+the same way, so `init` needs the variable too.
 
 ## Azure SDK code
 
@@ -50,9 +55,9 @@ account (docs). Check for them before blaming the folder.
 ## Tokens and `az rest`
 
 `az rest` and `az account get-access-token` use the folder's login like any
-other command. Pass `--tenant` or `--subscription` to get a token for the
-right tenant; the Azure DevOps resource ID is
-`499b84ac-1321-427f-aa17-267ca6975798` (read in source):
+other command. `az rest` takes `--subscription` but no `--tenant`;
+`get-access-token` takes either, not both (verified). The Azure DevOps
+resource ID is `499b84ac-1321-427f-aa17-267ca6975798` (read in source):
 
 ```sh
 AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az account get-access-token \
@@ -64,21 +69,22 @@ needs them rather than printing them.
 
 ## Azure DevOps
 
-The `azure-devops` extension uses the folder's login. Pass `--org` on each
-command, from the account list, rather than relying on git remote detection
-or a saved default:
+The `azure-devops` extension (1.0.12, read in source) uses the folder's
+login and ignores `--subscription`. Pass `--org` on each command, from the
+account list, rather than relying on git remote detection or a saved
+default:
 
 ```sh
 AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az repos pr list \
   --org https://dev.azure.com/contoso --project Web -o table
 ```
 
-**It falls back to a PAT without saying so** (read in source). If the
-folder's login gives no token, the extension uses `AZURE_DEVOPS_EXT_PAT`
-from the environment, or a PAT that `az devops login` stored in the OS
-keyring. The keyring is shared by every folder, so that PAT can belong to a
-different account. Never run `az devops login`, and don't set
-`AZURE_DEVOPS_EXT_PAT`.
+**It falls back to a PAT without saying so** (read in source). If a PAT
+exists in `AZURE_DEVOPS_EXT_PAT` or the OS keyring (from `az devops
+login`), the extension uses it whenever the folder's login gives no token
+*or* the organization rejects that token. So a wrong account can succeed
+as the PAT's owner instead of failing. The keyring is shared by every
+folder. Never run `az devops login`, and don't set `AZURE_DEVOPS_EXT_PAT`.
 
 To see which credential a command used, add `--verbose`: a PAT shows up on
 stderr as `Creating connection with personal access token.` (read in
@@ -90,7 +96,9 @@ test -n "${AZURE_DEVOPS_EXT_PAT:-}" && echo "AZURE_DEVOPS_EXT_PAT is set"
 
 `az devops configure --defaults` writes to `azuredevops/` inside the folder
 (read in source), so it doesn't leak between accounts, but explicit `--org`
-and `--project` are still clearer.
+and `--project` are still clearer. Its API metadata cache sits outside the
+folder, in `~/.azure-devops/python-sdk/cache` (read in source; no
+credentials).
 
 `git` over HTTPS doesn't use the CLI login; it has its own credential
 helper, outside the scope of this skill.
@@ -121,20 +129,20 @@ needs cluster-admin; it embeds a client certificate in the file.
 
 ## ACR and Docker
 
-`az acr login` runs `docker login`, which saves credentials in the shared
-Docker config (`~/.docker/config.json` by default, docs). Either keep a
-separate Docker config per account:
+`az acr login` runs `docker login`, which stores the credentials in
+Docker's credential store: on macOS the keychain, shared by every account
+(docs). A separate `DOCKER_CONFIG` doesn't avoid that: with no
+`credsStore` set, Docker uses the platform's helper (`osxkeychain` on
+macOS) by default (docs). Get a token instead, for tools that take one
+directly:
 
 ```sh
-AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" \
-  DOCKER_CONFIG="$HOME/.azure-profiles/contoso/docker" \
-  az acr login --name contosoacr
+AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az acr login \
+  --name contosoacr --subscription contoso-dev --expose-token
 ```
 
-and set the same `DOCKER_CONFIG` on the `docker push` or `pull` (Docker
-reads that variable, docs; not tested with `az acr login`), or use
-`az acr login --name contosoacr --expose-token` to get a token without
-touching Docker at all, for tools that take a token directly.
+Any later `docker login` with that token writes to the shared store again.
+If the task needs Docker itself to push or pull, tell the user first.
 
 ## Extensions
 
@@ -146,5 +154,6 @@ By default the CLI installs a missing extension on its own the first time
 a command needs it, without asking (verified: `az devops login -h` in a new
 folder installed `azure-devops`). In a folder that shares extensions, that
 install lands in the shared folder. `setup.md` turns this off per folder,
-so the command fails instead (verified). If you see "The command requires
-the extension ... It will be installed first", tell the user.
+so the command fails with "'devops' is misspelled or not recognized by
+the system" (verified). If you see that, or "The command requires the
+extension ... It will be installed first", tell the user.

@@ -47,17 +47,19 @@ Verified with Azure CLI 2.94.1 on macOS unless marked otherwise.
    ```
 
    Add `--allow-no-subscriptions` for an account that has no Azure
-   subscriptions, such as one used only for Azure DevOps or Entra ID. Pick
-   the account's usual subscription if the CLI asks; agents pass
-   `--subscription` anyway.
+   subscriptions, such as one used only for Azure DevOps or Entra ID;
+   without it the login fails with "No subscriptions found" and saves
+   nothing (read in source). Pick the account's usual subscription if the
+   CLI asks; agents pass `--subscription` anyway.
 
 4. **Add a row to `~/.azure-profiles/accounts.md`.** Copy
    `assets/accounts.md` from this skill the first time. Fill in the folder
-   name, organization, tenant ID, kind (`admin` for a privileged account),
-   and what the account is for, specific enough that an agent can choose by
-   repo, project or subscription. No secrets.
+   name, sign-in name, organization, tenant ID, kind (`admin` for a
+   privileged account), what the account is for (specific enough that an
+   agent can choose by repo, project or subscription), and the default
+   subscription, or `none`. No secrets.
 
-5. **Check it.**
+5. **Check it.** The user and tenant must match the row.
 
    ```sh
    AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az account show \
@@ -67,22 +69,27 @@ Verified with Azure CLI 2.94.1 on macOS unless marked otherwise.
 ## Sign out of the default login
 
 Once each account works from its own folder and nothing still relies on the
-default `~/.azure` login, sign out of it:
+default `~/.azure` login, clear it. `az logout` removes only the current
+user, so other accounts signed in there stay usable; `az account clear`
+removes every subscription and every cached user and service principal
+login (read in source):
 
 ```sh
-az logout
+az account clear
+az account show
 ```
 
-Then a command that forgets `AZURE_CONFIG_DIR` fails with "Please run 'az
-login'" instead of quietly running as whichever account was signed in
-there. Leave the `~/.azure/cliextensions` folder alone: every account
-shares it.
+The second command must now say "Please run 'az login'"; from then on, a
+command that forgets `AZURE_CONFIG_DIR` fails instead of running as
+whichever account was signed in there. Leave the `~/.azure/cliextensions`
+folder alone: every account shares it.
 
 ## Re-sign in an expired account
 
 Run the same sign-in command as step 3, with that account's folder and
 tenant. Nothing else in the folder needs to change. If the CLI's error
-suggested extra flags (such as `--scope`), add them.
+suggested `az logout` and extra flags (such as `--scope`), run both with
+the folder's `AZURE_CONFIG_DIR`.
 
 ## Remove an account
 

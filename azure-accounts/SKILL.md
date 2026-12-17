@@ -23,15 +23,17 @@ account is missing or needs signing in.
 ## Pick the account
 
 1. Read `~/.azure-profiles/accounts.md`. Each row is an account: its folder
-   name, organization, tenant, kind (`normal` or `admin`), what it's for, and
-   optionally a default subscription and Azure DevOps organization.
+   name, sign-in name, organization, tenant, kind (`normal` or `admin`), what
+   it's for, and optionally a default subscription and Azure DevOps
+   organization.
 2. Match the task to a row by organization, repo, project or subscription.
    If two rows fit, or none clearly does, ask the user, with your best guess.
-3. If the file is missing, or the account you need isn't in it, say so and
-   point the user to `references/setup.md`. Don't guess a folder name: a
-   mistyped `AZURE_CONFIG_DIR` creates a new empty folder without complaint
-   and then reports "Please run 'az login'" (verified), which looks like an
-   expired login rather than a typo.
+3. If the file is missing, or the account you need isn't in it, stop, say
+   so and point the user to `references/setup.md`; don't fall back to the
+   default `~/.azure` login. Don't guess a folder name: a mistyped
+   `AZURE_CONFIG_DIR` creates a new empty folder without complaint and then
+   reports "Please run 'az login'" (verified), which looks like an expired
+   login rather than a typo.
 4. Use an `admin` account only when the task needs its privileges, and tell
    the user you're about to before the first command. Use the normal account
    for everything else, reads included.
@@ -56,7 +58,9 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az group list \
   subscription is stored in the folder, so `az account set` changes it for
   every other agent using the same account. Pass `--subscription` (name or
   ID) instead; use the list's default subscription when the task doesn't name
-  one.
+  one. Omit it for accounts whose default subscription is `none` (no
+  subscriptions, such as Azure DevOps only), and for Azure DevOps commands,
+  which ignore it.
 - **The same goes for tools that call az.** Terraform, Azure SDK code,
   `az rest` and `kubelogin` sign in by running the CLI, which inherits the
   variable from the command that started them. See `references/tools.md`.
@@ -72,9 +76,11 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az account show \
   --query "{user:user.name, tenant:tenantId, subscription:name}" -o table
 ```
 
-The tenant must match the account list's tenant ID. If it doesn't, stop and
-tell the user. Read-only commands can skip this check; a wrong account then
-fails or returns the wrong data, which you'll notice.
+Both the user and the tenant must match the list's sign-in name and tenant
+ID: a normal and an admin account often share a tenant. If either differs,
+stop and tell the user. Reads may skip the check, but a wrong account
+doesn't always fail: it can return another account's data, and Azure DevOps
+can quietly fall back to a PAT (`references/tools.md`).
 
 ## Never change a login
 
@@ -84,17 +90,18 @@ needs the user anyway.
 
 When a login is missing or expired (`Please run 'az login'`, `AADSTS700082`,
 `Interactive authentication is needed`, a refresh token error), stop and
-give the user the one command to fix that account, with its folder and
-tenant from the list:
+give the user the command to fix that account, with its folder and tenant
+from the list, plus `--allow-no-subscriptions` if its default subscription
+is `none`:
 
 ```sh
 AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az login \
   --tenant 00000000-0000-0000-0000-000000000000
 ```
 
-The CLI's own message suggests a bare `az login`, which would sign in to
-the default `~/.azure` folder instead. If the CLI suggests extra flags such
-as `--scope`, add them to the command you give the user.
+The CLI's own message suggests a bare `az logout` and `az login`, which
+would act on the default `~/.azure` folder instead. Keep any extra flags it
+suggests (`--scope`, `--claims-challenge`) and add the folder to both.
 
 ## Keep state inside the folder
 
@@ -104,8 +111,8 @@ into every other account or tool. Details and alternatives are in
 
 - `az aks get-credentials` merges into `~/.kube/config` and switches its
   current context. Pass `--file` and point `kubectl` at that file.
-- `az acr login` writes registry credentials to the shared Docker config.
-  Use `--expose-token`, or a per-account `DOCKER_CONFIG`.
+- `az acr login` stores registry credentials in Docker's shared store
+  (the macOS keychain by default). Use `--expose-token` instead.
 - `az devops login` stores a PAT in the OS keyring, where every account's
   Azure DevOps commands can pick it up. Don't run it; Azure DevOps commands
   use the folder's login.
@@ -115,9 +122,9 @@ into every other account or tool. Details and alternatives are in
 ## Keep the account list private
 
 Never copy account names, tenant or subscription IDs, organization names or
-URLs from the account list into code, commits, PRs, issues, comments or any
-other shared place. Use placeholders there, or the values the repo already
-uses.
+URLs, from the account list or discovered through az, into code, commits,
+PRs, issues, comments or any other shared place. Use placeholders there, or
+the values the repo already uses.
 
 ## What this does and doesn't protect
 
@@ -132,11 +139,12 @@ the right one.
 - [ ] Account chosen from `~/.azure-profiles/accounts.md`, or the user asked
 - [ ] `AZURE_CONFIG_DIR="$HOME/.azure-profiles/<account>"` on every command,
       including Terraform, SDK and `kubectl` runs
-- [ ] `--subscription` passed; no `az account set`
-- [ ] `az account show` tenant matched the list before any change
+- [ ] `--subscription` passed (unless the account has none); no
+      `az account set`
+- [ ] `az account show` user and tenant matched the list before any change
 - [ ] Admin account only when needed, and announced first
 - [ ] No login, logout or account clear; expired logins handed to the user
-      as one exact command
-- [ ] No writes to `~/.kube/config`, the Docker config, the keyring or the
-      shared extensions
-- [ ] No details from the account list in shared places
+      as an exact command with the folder
+- [ ] No writes to `~/.kube/config`, Docker's credential store, the
+      keyring or the shared extensions
+- [ ] No account details from the list or az in shared places

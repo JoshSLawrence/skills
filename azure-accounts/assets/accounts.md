@@ -3,24 +3,29 @@
 Copy to `~/.azure-profiles/accounts.md`; keep it out of every repo. Each
 account is a folder `~/.azure-profiles/<account>/` that the Azure CLI uses
 as `AZURE_CONFIG_DIR`. Agents read this file to pick the account for a
-task.
+task. Replace the example rows with your own.
 
 > [!CAUTION]
 > No secrets here: no passwords, PATs, client secrets or tokens. IDs and
 > names only.
 
 - **Account** - the folder name under `~/.azure-profiles/`.
+- **Sign-in name** - the `user.name` that `az account show` reports.
 - **Kind** - `normal`, or `admin` for a privileged account that agents use
   only when the task needs it.
 - **Use for** - the work this account is for, specific enough to choose by:
   repos, projects, subscriptions, customers.
-- **Default subscription** and **Azure DevOps org** - optional; leave `-`
-  if not used.
+- **Default subscription** - optional; `none` for an account without
+  subscriptions (signed in with `--allow-no-subscriptions`).
+- **Azure DevOps org** - optional.
+
+Leave optional cells as `-`.
 
 <!-- markdownlint-disable MD013 -->
-| Account         | Organization | Tenant ID                            | Kind   | Use for                                            | Default subscription | Azure DevOps org                 |
-| --------------- | ------------ | ------------------------------------ | ------ | -------------------------------------------------- | -------------------- | -------------------------------- |
-| `contoso`       | Contoso      | 00000000-0000-0000-0000-000000000000 | normal | Contoso app repos, pipelines and dev subscriptions | contoso-dev          | `https://dev.azure.com/contoso`  |
-| `contoso-admin` | Contoso      | 00000000-0000-0000-0000-000000000000 | admin  | Contoso role assignments and production changes    | contoso-prod         | -                                |
-| `fabrikam`      | Fabrikam     | 11111111-1111-1111-1111-111111111111 | normal | Fabrikam infrastructure repos (Terraform)          | fabrikam-platform    | `https://dev.azure.com/fabrikam` |
+| Account         | Sign-in name             | Organization | Tenant ID                            | Kind   | Use for                                         | Default subscription | Azure DevOps org                  |
+| --------------- | ------------------------ | ------------ | ------------------------------------ | ------ | ----------------------------------------------- | -------------------- | --------------------------------- |
+| `contoso`       | `alex@contoso.com`       | Contoso      | 00000000-0000-0000-0000-000000000000 | normal | Contoso app repos and dev subscriptions         | contoso-dev          | -                                 |
+| `contoso-admin` | `admin-alex@contoso.com` | Contoso      | 00000000-0000-0000-0000-000000000000 | admin  | Contoso role assignments and production changes | contoso-prod         | -                                 |
+| `northwind`     | `alex@northwind.com`     | Northwind    | 22222222-2222-2222-2222-222222222222 | normal | Northwind Azure DevOps repos, PRs and pipelines | none                 | `https://dev.azure.com/northwind` |
+| `fabrikam`      | `alex@fabrikam.com`      | Fabrikam     | 11111111-1111-1111-1111-111111111111 | normal | Fabrikam infrastructure repos (Terraform)       | fabrikam-platform    | `https://dev.azure.com/fabrikam`  |
 <!-- markdownlint-enable MD013 -->
