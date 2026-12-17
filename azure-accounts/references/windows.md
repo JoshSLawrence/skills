@@ -1,9 +1,8 @@
 # Windows
 
-**Not tested on Windows.** Each claim is marked as read in the Azure CLI
-2.94.1 source, taken from docs, or run with PowerShell 7.7.1 on macOS
-against a stand-in `az` and localhost ("pwsh on macOS"). Everything else in
-the skill applies; only the shell syntax and a few defaults differ.
+**Not tested on Windows.** Claims are marked read in source (Azure CLI
+2.94.1), docs, or "pwsh on macOS" (PowerShell 7.7.1 with a stand-in `az`
+and localhost). The rest of the skill applies unchanged.
 
 ## PowerShell
 
@@ -16,61 +15,62 @@ $env:AZURE_CONFIG_DIR = "$HOME\.azure-profiles\contoso"; az group list `
 ```
 
 Unlike the `sh` prefix, `$env:` lasts for the rest of the session, so a
-later command in the same session that leaves it out still runs as the
-previous account (pwsh on macOS). Set it on every command anyway.
+later command that leaves it out still runs as the previous account (pwsh
+on macOS); the same goes for `KUBECONFIG` and `ARM_SUBSCRIPTION_ID`. Set
+them on every command anyway.
 
-To use a token without printing it, capture it, stop if `az` failed, and
-pass it as a header. A failed `az` stops before any request is sent (pwsh
-on macOS):
+Capture a token, stop if `az` failed or wasn't found (both stop before
+any request, pwsh on macOS), and pass it as a header. Other `sh` pipes,
+such as ACR into `oras`, aren't tested in PowerShell.
 
 ```powershell
 $env:AZURE_CONFIG_DIR = "$HOME\.azure-profiles\contoso"
 $token = az account get-access-token `
   --resource 499b84ac-1321-427f-aa17-267ca6975798 --query accessToken -o tsv
-if ($LASTEXITCODE) { throw "az failed: no token" }
+if ($LASTEXITCODE -or -not $token) { throw "az failed: no token" }
 Invoke-RestMethod -Headers @{ Authorization = "Bearer $token" } `
   -Uri "https://dev.azure.com/contoso/_apis/projects?api-version=7.1"
 ```
 
-The other `sh` pipes, such as ACR into `oras`, aren't tested in
-PowerShell; ask the user before relying on one.
-
 ## Git Bash and WSL
 
-- **Git Bash** should run the `sh` examples (not tested). Check with
-  `az account show` that the folder resolved where you expect.
+- **Git Bash** should run the `sh` examples (not tested); check with
+  `az account show` that the folder resolved. It rewrites arguments that
+  start with `/`, such as `--scope /subscriptions/...`; prefix the command
+  with `MSYS_NO_PATHCONV=1` (Git for Windows docs).
 - **WSL** has its own Linux home folder, so its folders, logins and account
-  list are separate from Windows'. Set it up there as on Linux (not
-  tested).
+  list are separate. Set it up there as on Linux (not tested).
 
 ## Setup
 
-- The default folder is `%USERPROFILE%\.azure`, and `AZURE_CONFIG_DIR`
-  overrides it the same way (read in source).
-- Create folders with `New-Item -ItemType Directory -Force
-  "$HOME\.azure-profiles\contoso"` instead of `mkdir` and `chmod`. A
-  profile folder is normally readable only by you, SYSTEM and
-  administrators (Microsoft Q&A, not official docs); check with `icacls`.
-- Sign in on this machine, and create the account list here: logins and
-  the list don't carry over from another machine.
-- `az login` uses the Windows account picker (WAM) by default (docs;
-  `core.enable_broker_on_windows` defaults to true in source). It may offer
-  or reuse the wrong account, especially two in one tenant, so always do
-  setup step 5's check. To use the browser for a folder instead:
+- The default folder is `%USERPROFILE%\.azure`, overridden by
+  `AZURE_CONFIG_DIR` (read in source). Use `New-Item -ItemType Directory
+  -Force` instead of `mkdir`/`chmod`; profile folders are normally readable
+  only by you, SYSTEM and administrators (Microsoft Q&A; check `icacls`).
+  Logins and the list don't carry over from another machine.
+- **Turn off the account picker (WAM) in each folder before signing in**
+  (if signed in, sign in again). WAM is the default (docs; source). It may
+  pick the wrong account, and `az logout` or `az account clear` then signs
+  the user out of Windows by account ID, so possibly out of other folders
+  too (read in source, not tested):
 
   ```powershell
   $env:AZURE_CONFIG_DIR = "$HOME\.azure-profiles\contoso"; az config set `
     core.enable_broker_on_windows=false
   ```
 
+  If a sign-in policy needs WAM, leave it on, do step 5's check, and after
+  any sign-out check the other folders with `az account get-access-token
+  -o none` (`az account show` only reads the folder).
+- **Clear the variable before "Sign out of the default login"**, with
+  `Remove-Item Env:AZURE_CONFIG_DIR -ErrorAction SilentlyContinue` or a new
+  window. Otherwise its bare commands act on the last account folder, the
+  check seems to pass, and the default login stays (pwsh on macOS).
+
 ## Tokens and shared stores
 
-- The token cache is encrypted by default on Windows, with the Windows
-  data protection API for your user, in `msal_token_cache.bin` inside each
-  folder (read in source), so folders don't collide. Leave it on. With
-  WAM, Windows also keeps the sign-ins itself (docs). Neither is a
-  boundary against other processes running as you.
-- The PAT from `az devops login` goes to the Windows Credential Locker,
-  keyring's Windows backend (keyring docs), and Docker uses `wincred` by
-  default (docs). Both are shared by every folder, so the rules in
-  `tools.md` apply unchanged.
+- The token cache is encrypted for your user (DPAPI) in each folder's
+  `msal_token_cache.bin` by default (read in source), so the cache files
+  don't collide. Leave it on; it's no boundary against your own processes.
+- `az devops login` PATs go to the Windows Credential Locker (keyring docs)
+  and Docker uses `wincred` (docs), both shared by every folder.
