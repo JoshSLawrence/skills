@@ -17,7 +17,8 @@ task. Replace the example rows with your own.
   repos, projects, subscriptions, customers.
 - **Default subscription** - optional; `none` for an account without
   subscriptions (signed in with `--allow-no-subscriptions`).
-- **Azure DevOps org** - optional.
+- **Azure DevOps org** - optional; the full URL, such as
+  `https://dev.azure.com/contoso`.
 
 Leave optional cells as `-`.
 

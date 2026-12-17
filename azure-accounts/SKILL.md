@@ -89,8 +89,10 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az login \
   --tenant 00000000-0000-0000-0000-000000000000
 ```
 
-- Include the folder, tenant and sign-in name from the list, plus
-  `--allow-no-subscriptions` if the default subscription is `none`.
+- Use the folder and tenant from the list, plus `--allow-no-subscriptions`
+  if the default subscription is `none`. Outside the command, tell the user
+  which sign-in name to choose in the browser; don't add `--username`, which
+  asks for a password and fails with MFA.
 - If the CLI suggests `az logout`, `az login` or extra flags (`--scope`,
   `--claims-challenge`), include them, with the folder's `AZURE_CONFIG_DIR`
   on each command, because bare commands hit `~/.azure`. Never suggest
