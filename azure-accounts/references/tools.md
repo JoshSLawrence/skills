@@ -161,28 +161,12 @@ installed first", tell the user.
 
 ## Verification
 
-Tested on macOS with Azure CLI 2.94.1, empty folders or a stand-in `az`
-(never against real Azure resources):
-
-- **Terraform/OpenTofu:** `AZURE_CONFIG_DIR` inheritance and subscription
-  targeting verified with OpenTofu 1.13.11 and `azurerm` 5.8.0; Terraform
-  runs the same provider.
-- **Azure SDK:** `AZURE_CONFIG_DIR` inheritance verified with Python
-  `azure-identity` 1.25.3. Other languages' SDKs also shell out to `az`
-  (not tested).
-- **Tokens:** `get-access-token` mutual exclusion of `--tenant` and
-  `--subscription` verified; `curl -H @-` pipe verified with a fake token
-  against localhost.
-- **AKS:** `kubelogin` 0.2.22 `azurecli` mode verified to pass
-  `AZURE_CONFIG_DIR` to `az`.
-- **Extensions:** default auto-install (`az devops login -h` in a new
-  folder) and the `use_dynamic_install=no` error verified.
-
-Read in source, not run: `az rest` token selection and its 401 message,
-the Azure DevOps resource ID, the `azure-devops` 1.0.12 PAT fallback,
-`--verbose` message and `azuredevops/` defaults, the AKS context switch and
-`kubelogin` auto-conversion, and the ACR token, username and admin-password
-fallback. From help text: the `get-credentials` default file, `az acr
-build`, and `oras push --password-stdin` (oras 1.5.0). From docs: Docker's
-credential store, the `azurerm` sign-in variables and
-`DefaultAzureCredential`'s order.
+Tested on macOS with Azure CLI 2.94.1, a stand-in `az` or empty folders,
+never against real Azure resources: `AZURE_CONFIG_DIR` reaching OpenTofu
+1.13.11 with `azurerm` 5.8.0 (and its subscription-scoped token request),
+Python `azure-identity` 1.25.3 and `kubelogin` 0.2.22; `get-access-token`
+refusing `--tenant` with `--subscription`; the `curl -H @-` pipe with a
+fake token against localhost; and extension auto-install and the
+`use_dynamic_install=no` error. Terraform itself and other languages' SDKs
+weren't tested. Everything else comes from installed source (`azure-cli`
+2.94.1, `azure-devops` 1.0.12), help text or docs, and wasn't run.

@@ -90,10 +90,7 @@ Invoke-RestMethod -Headers @{ Authorization = "Bearer $token" } `
 
 ## Verification
 
-Verified with PowerShell 7.7.1 on macOS (stand-in `az`, localhost):
-`$env:` persistence, the token block's success and abort paths, and
-clearing `Env:AZURE_CONFIG_DIR`. Read in source: the default folder, WAM's
-default and sign-out, cache encryption and the launcher's `WSLENV`
-(`azure-cli` 2.94.1), and Git Bash path conversion (`msys2-runtime`). From
-docs: Azure CLI (WAM), MSYS2, WSL, Docker and `keyring`; folder
-permissions from a Microsoft Q&A answer.
+Nothing here was tested on Windows. Tested with PowerShell 7.7.1 on macOS
+(stand-in `az`, localhost): `$env:` persistence, the token block's success
+and abort paths, and clearing `Env:AZURE_CONFIG_DIR`. Everything else
+comes from source (`azure-cli` 2.94.1, `msys2-runtime`) or docs.

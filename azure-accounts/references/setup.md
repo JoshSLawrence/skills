@@ -137,12 +137,8 @@ rm -rf "$HOME/.azure-profiles/contoso"
 
 ## Verification
 
-Verified with Azure CLI 2.94.1 on macOS (empty folders or a local wheel):
-default `755` folder permissions (`022` umask), sharing
-`~/.azure/cliextensions`, private extension auto-install without it,
-`extension.use_dynamic_install=no`, `az extension add` landing in the
-shared folder, and settings isolation between two empty folders (not yet
-two real signed-in accounts). Read in installed source, not run
-(`azure-cli` 2.94.1, `azure-devops` 1.0.12): the "No subscriptions found"
-failure, what `az logout` and `az account clear` remove, the
-`az devops logout` behaviour, and the token cache encryption default.
+Tested with Azure CLI 2.94.1 on macOS, with empty folders and a local
+extension wheel: folder permissions, the extension settings, and isolation
+between folders, but not yet two real signed-in accounts. Everything else
+comes from installed source (`azure-cli` 2.94.1, `azure-devops` 1.0.12)
+and wasn't run.

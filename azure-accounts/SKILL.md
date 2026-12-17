@@ -91,9 +91,10 @@ AZURE_CONFIG_DIR="$HOME/.azure-profiles/contoso" az login \
 
 - Include the folder, tenant and sign-in name from the list, plus
   `--allow-no-subscriptions` if the default subscription is `none`.
-- Prefix any CLI-suggested `az logout`, `az login` or extra flags
-  (`--scope`, `--claims-challenge`) with the folder's `AZURE_CONFIG_DIR`
-  (bare commands hit `~/.azure`). Never suggest `az devops login`.
+- If the CLI suggests `az logout`, `az login` or extra flags (`--scope`,
+  `--claims-challenge`), include them, with the folder's `AZURE_CONFIG_DIR`
+  on each command, because bare commands hit `~/.azure`. Never suggest
+  `az devops login`.
 - From `az rest`, `Interactive authentication is needed` can also mean a
   401; rule out a wrong tenant or `--resource` first.
 
